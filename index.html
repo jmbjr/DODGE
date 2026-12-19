@@ -1,1 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Playable and inspectable reference implementations for DODGE."><title>DODGE Example Games Hub</title><link rel="stylesheet" href="./hub.css"></head><body><header class="hero"><p class="eyebrow">DEVELOPER-ORIENTED DIGITAL GAME ENGINE</p><h1>DODGE Examples</h1><p>Learn the neutral game format by climbing from components to complete games. Every target traces back to the same DODGE source.</p><div class="hero-links"><a class="button" href="./draft/v0.2.1/">Read v0.2.1 draft</a><a href="https://github.com/jmbjr/DODGE">View repository</a></div></header><main><section class="intro"><h2>A semantic ladder</h2><p>Examples add one architectural idea at a time. Cards and rules live in canonical neutral data; Web, Print-and-Play, and Tabletop Simulator are outputs, never alternate sources of truth.</p><div class="legend"><span>Example Game</span><span>Component Example</span><span>Specification Lab</span></div></section><section><div class="section-heading"><div><p class="eyebrow">REFERENCE IMPLEMENTATIONS</p><h2>Example catalog</h2></div><p id="buildIdentity"></p></div><div id="catalog" class="catalog"><p>Loading catalog…</p></div></section></main><footer><p>DODGE · define once, resolve once, render many ways.</p></footer><script type="module" src="./hub.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn how DODGE describes a game by trying a standard deck of cards.">
+  <title>DODGE Example Games Hub</title>
+  <link rel="stylesheet" href="./hub.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">DODGE Examples</p>
+    <h1>Does the ace beat the two?</h1>
+    <p>Start with a familiar deck. Draw two cards, then change one rule and see who would win. You can try this in a minute without writing code.</p>
+    <div class="hero-links">
+      <a class="button" href="./examples/standard-52-card-deck/">Try the 52-card deck →</a>
+      <a href="./draft/v0.2.1/">Read the v0.2.1 draft</a>
+      <a href="https://github.com/jmbjr/DODGE">View repository</a>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h2>One deck, two ways to use it</h2>
+        <p>DODGE is a shared way to describe the pieces of a game and the rules that use them. Here the browser and the printable PDF use the same list of cards. Change the deck once and rebuild both.</p>
+      </div>
+      <div>
+        <h2>What can I try?</h2>
+        <p>A <strong>component example</strong> gives you pieces to experiment with. An <strong>example game</strong> adds rules for play. A <strong>specification lab</strong> shows how developers check the data.</p>
+        <p>Choose <strong>Open Web</strong> to try a demo or <strong>PnP</strong> for print-and-play. The deck’s Tabletop Simulator (TTS) download lists the cards only.</p>
+      </div>
+    </section>
+    <section>
+      <div class="section-heading">
+        <h2>Example catalog</h2>
+        <p id="buildIdentity"></p>
+      </div>
+      <div id="catalog" class="catalog"><p>Loading catalog…</p></div>
+    </section>
+  </main>
+  <footer>DODGE · define once, resolve once, render many ways.</footer>
+  <script type="module" src="./hub.js"></script>
+</body>
+</html>

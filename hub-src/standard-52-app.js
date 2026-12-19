@@ -2,6 +2,9 @@ const pipStyles=document.createElement("link");pipStyles.rel="stylesheet";pipSty
 const model = await fetch("./resolved.json").then(response => {
   if (!response.ok) throw new Error(`resolved model: ${response.status}`);
   return response.json();
+}).catch(error => {
+  document.getElementById("hint").textContent = "The deck could not load. Open the web example from the Example Hub and try again.";
+  throw error;
 });
 const declared = model.cards.map(card => ({ ...card }));
 let deck = declared.map(card => ({ ...card }));
@@ -30,10 +33,44 @@ function cardElement(card, small=false) {
   const element=document.createElement("article");element.className=`playing-card ${card.color} ${small?"small":""}`;
   element.innerHTML=`<span class="corner">${card.rank_label}<br>${card.suit_symbol}</span>${center(card)}<span class="corner bottom">${card.rank_label}<br>${card.suit_symbol}</span>`;element.title=card.name;return element;
 }
-function render() {
-  $("deckCount").textContent=`(${deck.length})`;$("discardCount").textContent=`(${discard.length})`;$("deck").innerHTML=deck.length?'<div class="card-back">DODGE</div>':'<p>Empty</p>';
-  $("drawn").replaceChildren(...(drawn?[cardElement(drawn)]:[]));$("discard").replaceChildren(...(discard.length?[cardElement(discard.at(-1))]:[]));$("draw").disabled=!deck.length||!!drawn;$("discardButton").disabled=!drawn;
+const narrowTable = window.matchMedia("(max-width: 700px)");
+function render(message = "") {
+  $("deckCount").textContent = `(${deck.length})`;
+  $("discardCount").textContent = `(${discard.length})`;
+  $("deck").innerHTML = deck.length ? '<div class="card-back">DODGE</div>' : '<p>Empty</p>';
+  $("drawn").replaceChildren(...(drawn ? [cardElement(drawn, narrowTable.matches)] : []));
+  $("discard").replaceChildren(...(discard.length ? [cardElement(discard.at(-1), narrowTable.matches)] : []));
+  $("draw").disabled = !deck.length || !!drawn;
+  $("discardButton").disabled = !drawn;
+  $("shuffle").disabled = deck.length < 2;
+  $("reset").disabled = false;
+  const next = drawn
+    ? `${drawn.name} is in the middle. Choose Discard drawn to clear it.`
+    : deck.length ? "Choose Draw to turn over the next card." : "Deck empty. Choose Reset deck to start again.";
+  $("hint").textContent = message + next;
 }
-function shuffle(){for(let index=deck.length-1;index>0;index--){const other=Math.floor(Math.random()*(index+1));[deck[index],deck[other]]=[deck[other],deck[index]]}render()}
-$("shuffle").onclick=shuffle;$("draw").onclick=()=>{drawn=deck.shift()||null;render()};$("discardButton").onclick=()=>{if(drawn)discard.push(drawn);drawn=null;render()};$("reset").onclick=()=>{deck=declared.map(card=>({...card}));drawn=null;discard=[];render()};
+function shuffle() {
+  for (let index = deck.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [deck[index], deck[other]] = [deck[other], deck[index]];
+  }
+  render(`Shuffled ${deck.length} cards. `);
+}
+$("shuffle").onclick = shuffle;
+$("draw").onclick = () => {
+  drawn = deck.shift() || null;
+  render();
+};
+$("discardButton").onclick = () => {
+  if (drawn) discard.push(drawn);
+  drawn = null;
+  render();
+};
+$("reset").onclick = () => {
+  deck = declared.map(card => ({ ...card }));
+  drawn = null;
+  discard = [];
+  render("Original order restored. ");
+};
+narrowTable.addEventListener("change", () => render());
 $("identity").innerHTML=`<span>DODGE <code>${model.dodge_version}</code></span><span>Document <code>${model.document_id}</code></span><span>Source <code>${model.document_sha256.slice(0,12)}</code></span><span>Catalog <code>${model.catalog.sha256.slice(0,12)}</code></span>`;for(const card of declared)$("inventory").append(cardElement(card,true));render();

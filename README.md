@@ -1,5 +1,12 @@
-DODGE README
-=====
+# DODGE
+
+**[Try the 52-card deck](https://jmbjr.github.io/DODGE/examples/standard-52-card-deck/)** · [Example Hub](https://jmbjr.github.io/DODGE/) · [Working draft](draft/v0.2.1/README.md)
+
+DODGE gives designers a way to describe game pieces and rules that different tools can use. Try drawing the first two cards and deciding whether an ace beats a two. You can change the outcome by changing a single rule while keeping the same deck.
+
+[Follow the one-minute walkthrough and sketch a custom game of War](EXAMPLE_HUB.md#try-the-deck-in-one-minute).
+
+## Original project notes
 
 Developer-Oriented Digital Game Engine
 
