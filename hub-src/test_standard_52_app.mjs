@@ -136,15 +136,18 @@ try {
     ["unknown-operation", /Unsupported deck behavior/],
     ["draw-options", /Unsupported options/],
     ["missing-replacement", /replacement is unsupported/],
+    ["missing-behaviors", /No deck behaviors declared; the Web example requires a declared draw\./],
   ]) {
     await check(mode + " rejected before play", async () => {
       const {$, unchanged, invoke, model, original} = await open(mode);
+      if (mode === "missing-behaviors") assert.equal(Object.hasOwn(model, "behaviors"), false);
       assert.match($("hint").textContent, diagnostic);
       assert.match($("support").textContent, /No executable operations/);
       assert.equal($("lesson").hidden, true);
       assert.equal($("drawn").dataset.owner, undefined);
       for (const control of controls) {
         assert.equal($(control).disabled, true);
+        assert.equal($(control).onclick, undefined);
         unchanged(() => invoke(control));
       }
       assert.equal($("inventory").children.length, 0);
