@@ -46,8 +46,9 @@ function start(model, policy) {
   let deck = declared.map(card => ({ ...card }));
   let drawn = null;
   let discard = [];
-  $("drawn").dataset.owner = policy.binding.owner;
-  $("drawn").dataset.destination = policy.binding.destination;
+  const slot = $(policy.binding.slot);
+  slot.dataset.owner = policy.binding.owner;
+  slot.dataset.destination = policy.binding.destination;
   $("lesson").hidden = false;
   $("shuffleLesson").hidden = !policy.shuffle;
   $("support").textContent = (policy.shuffle ? "Declared: shuffle and draw without replacement. " : "Declared: draw without replacement. Shuffle is not declared and is disabled. ") + "The player-hand destination is bound only to this session's single display slot, not a player-owned hand. Discard and reset are demo controls.";
@@ -78,7 +79,7 @@ function start(model, policy) {
     $("deckCount").textContent = `(${deck.length})`;
     $("discardCount").textContent = `(${discard.length})`;
     $("deck").innerHTML = deck.length ? '<div class="card-back">DODGE</div>' : '<p>Empty</p>';
-    $("drawn").replaceChildren(...(drawn ? [cardElement(drawn, narrowTable.matches)] : []));
+    slot.replaceChildren(...(drawn ? [cardElement(drawn, narrowTable.matches)] : []));
     $("discard").replaceChildren(...(discard.length ? [cardElement(discard.at(-1), narrowTable.matches)] : []));
     $("draw").disabled = !deck.length || !!drawn;
     $("discardButton").disabled = !drawn;
