@@ -1,6 +1,6 @@
 {
   "format": "dodge-example-hub.v1",
-  "current_source_sha": "2094fd8ca8ee6b1e5d1abdca518c9cf2f0b4523e",
+  "current_source_sha": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
   "entries": [
     {
       "id": "standard-52-card-deck",
@@ -8,22 +8,22 @@
       "classification": "component-example",
       "summary": "Draw an ace and a two. Decide which wins, then find the same cards on the printable sheet.",
       "dodge_version": "0.2.1",
-      "dodge_source_sha": "2094fd8ca8ee6b1e5d1abdca518c9cf2f0b4523e",
+      "dodge_source_sha": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
       "status": "available",
-      "latest": "./examples/standard-52-card-deck/builds/2094fd8ca8ee/index.html",
+      "latest": "./examples/standard-52-card-deck/builds/a5b7ff7782be/index.html",
       "versions": "./examples/standard-52-card-deck/versions.json",
       "targets": {
         "web": {
           "status": "implemented",
-          "url": "./examples/standard-52-card-deck/builds/2094fd8ca8ee/index.html"
+          "url": "./examples/standard-52-card-deck/builds/a5b7ff7782be/index.html"
         },
         "pnp": {
           "status": "implemented",
-          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-pnp-2094fd8ca8ee.pdf"
+          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-pnp-a5b7ff7782be.pdf"
         },
         "tts": {
           "status": "placeholder",
-          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-tts-2094fd8ca8ee.json"
+          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-tts-a5b7ff7782be.json"
         }
       }
     },

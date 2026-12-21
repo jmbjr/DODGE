@@ -1,0 +1,40 @@
+{
+  "format": "dodge-example-build.v1",
+  "game_id": "standard-52-card-deck",
+  "classification": "component-example",
+  "source_sha": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
+  "short_sha": "a5b7ff7782be",
+  "dodge_version": "0.2.1",
+  "dodge_source_sha": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
+  "dodge_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+  "catalog_sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b",
+  "resolved_model_sha256": "1f83de556015cecd47463673360e9c04c8b6f3dfaf1dda8007172f13afc7b18c",
+  "targets": {
+    "web": {
+      "status": "implemented",
+      "url": "./builds/a5b7ff7782be/index.html"
+    },
+    "pnp": {
+      "status": "implemented",
+      "url": "./downloads/standard-52-card-deck-pnp-a5b7ff7782be.pdf",
+      "sha256": "3c0a9fd3c3f683babfa6929a07292d40f168c67bdf8b10b4c9fcab00c2ed1774"
+    },
+    "tts": {
+      "status": "placeholder",
+      "url": "./downloads/standard-52-card-deck-tts-a5b7ff7782be.json",
+      "sha256": "f799fe8a0cde928cbc4693a9f10626e652083881a1272719d936689edc5b7b57"
+    }
+  },
+  "executable_semantics": [
+    "shuffle",
+    "draw-without-replacement",
+    "discard",
+    "reset-declared-order"
+  ],
+  "unsupported_semantics": [
+    "game setup",
+    "turn structure",
+    "scoring",
+    "win conditions"
+  ]
+}
