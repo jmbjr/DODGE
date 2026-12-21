@@ -1,6 +1,6 @@
 const pipStyles=document.createElement("link");pipStyles.rel="stylesheet";pipStyles.href="../../../../hub-pips.css";document.head.append(pipStyles);
-const model = await fetch("./resolved.json").then(response => {
-  if (!response.ok) throw new Error(`resolved model: ${response.status}`);
+const model = await fetch("./web.json").then(response => {
+  if (!response.ok) throw new Error(`Web deck: ${response.status}`);
   return response.json();
 }).catch(error => {
   document.getElementById("hint").textContent = "The deck could not load. Open the web example from the Example Hub and try again.";
@@ -34,7 +34,24 @@ function webPolicy(behaviors) {
     binding: {destination: draw.destination, owner: "demo-session", slot: "drawn"}};
 }
 const $ = id => document.getElementById(id);
-const policy = webPolicy(model.behaviors);
+function envelopeError(value) {
+  if (!value || value.format !== "dodge-example-web-deck.v1")
+    return "Unsupported Web deck format.";
+  if (value.dodge_version !== "0.2.1" || !value.identity?.id || !value.identity?.sha256 ||
+      !value.provenance?.document?.id || !value.provenance?.document?.sha256 ||
+      !value.provenance?.catalog?.sha256)
+    return "Missing Web deck identity or provenance.";
+  if (!Array.isArray(value.cards) || !value.cards.length ||
+      value.cards.some((card, index) => !card || typeof card.id !== "string" ||
+        card.position !== index || typeof card.source_ref !== "string" ||
+        !Number.isInteger(card.source_position) || card.source_position < 0 ||
+        !Number.isInteger(card.rank_order) || card.rank_order < 1 || card.rank_order > 13) ||
+      new Set(value.cards.map(card => card.id)).size !== value.cards.length)
+    return "Invalid ordered Web card inventory.";
+  return null;
+}
+const error = envelopeError(model);
+const policy = error ? {error} : webPolicy(model.behaviors);
 if (policy.error) {
   for (const id of ["draw", "discardButton", "shuffle", "reset"]) $(id).disabled = true;
   $("hint").textContent = "Cannot play this deck: " + policy.error;
@@ -119,5 +136,5 @@ function start(model, policy) {
     render("Original order restored. ");
   };
   narrowTable.addEventListener("change", () => render());
-  $("identity").innerHTML=`<span>DODGE <code>${model.dodge_version}</code></span><span>Document <code>${model.document_id}</code></span><span>Source <code>${model.document_sha256.slice(0,12)}</code></span><span>Catalog <code>${model.catalog.sha256.slice(0,12)}</code></span>`;for(const card of declared)$("inventory").append(cardElement(card,true));render();
+  $("identity").textContent = `DODGE ${model.dodge_version} · ${model.identity.kind}: ${model.identity.id} · definition ${model.identity.sha256.slice(0,12)} · source document ${model.provenance.document.id} · source ${model.provenance.document.sha256.slice(0,12)} · catalog ${model.provenance.catalog.sha256.slice(0,12)}`;for(const card of declared)$("inventory").append(cardElement(card,true));render();
 }
