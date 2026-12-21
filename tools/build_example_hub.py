@@ -151,7 +151,18 @@ def app_html(source_sha):
 
 def build(source_sha):
     if len(source_sha)<12:raise SystemExit("--source-sha must contain at least 12 hexadecimal characters")
-    short=source_sha[:12];resolved=load_resolver().resolve()
+    short=source_sha[:12]
+    resolver = load_resolver()
+    try:
+        resolved = resolver.resolve()
+    except KeyError as error:
+        # The pinned Standard 52 resolver reads deck["behaviors"] after its
+        # inventory checks. The property is optional in DODGE 0.2.1.
+        # Translate only this known boundary failure; do not default behavior
+        # or swallow unrelated resolver errors. Preserve the pin used by #48.
+        if error.args != ("behaviors",):
+            raise
+        raise SystemExit("Cannot build Standard 52 Web example: No deck behaviors declared; the Web example requires a declared draw.") from None
     try:
         web = web_policy(resolved.get("behaviors"))
     except ValueError as error:
