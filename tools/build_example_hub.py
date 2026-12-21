@@ -123,9 +123,10 @@ def app_html(source_sha):
       <p>After those three clicks, the ace of clubs is on the discard pile and the two of clubs is in the middle. Imagine they belong to two players.</p>
       <p><strong>Aces high?</strong> The ace wins. <strong>Aces low?</strong> The two wins. You just changed the outcome without changing either card.</p>
       <p>This demo moves cards. You decide who wins. To make our own game of War we could reuse these cards, deal two piles and add rules for rank, ties, collecting cards and ending the game.</p>
+      <p>Reset deck restores all 52 cards to their starting order.</p>
       <details id="shuffleLesson" hidden>
         <summary>Try a shuffle</summary>
-        <p>Shuffle mixes only the cards left in the deck. Your drawn card and the discard stay put. Discard the middle card and draw again to see what comes next. Reset deck restores all 52 cards to their starting order.</p>
+        <p>Shuffle mixes only the cards left in the deck. Your drawn card and the discard stay put. Discard the middle card and draw again to see what comes next.</p>
       </details>
     </section>
     <section>
