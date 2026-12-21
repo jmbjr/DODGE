@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Standard 52 · DODGE Example</title>
+  <link rel="stylesheet" href="../../../../hub.css">
+</head>
+<body>
+  <nav class="top"><a href="../../../../">← Example Hub</a><span>Component example</span></nav>
+  <main class="game-shell deck-lesson">
+    <header class="hero compact">
+      <p class="eyebrow">DODGE · A one-minute experiment</p>
+      <h1>Standard 52</h1>
+      <p>When the deck is ready, start in the original order and follow the draw and discard instructions below.</p>
+    </header>
+    <section class="table" aria-label="Card table">
+      <div><h2>Deck <span id="deckCount"></span></h2><div id="deck" class="deck-stack"></div></div>
+      <div><h2>Drawn card (demo slot)</h2><div id="drawn" class="card-slot"></div></div>
+      <div><h2>Discard <span id="discardCount"></span></h2><div id="discard" class="card-slot"></div></div>
+    </section>
+    <div class="controls">
+      <button id="draw" disabled>Draw</button>
+      <button id="discardButton" disabled>Discard drawn</button>
+      <button id="shuffle" disabled>Shuffle</button>
+      <button id="reset" class="quiet-button" disabled>Reset deck</button>
+    </div>
+    <p id="hint" role="status">Loading the deck…</p>
+    <p id="support">Checking declared operations…</p>
+    <section id="lesson" hidden>
+      <p>Choose <strong>Draw</strong>, then <strong>Discard drawn</strong>, then <strong>Draw</strong> again. Leave both cards on the table.</p>
+      <p class="eyebrow">Your design choice</p>
+      <h2>Does the ace beat the two?</h2>
+      <p>After those three clicks, the ace of clubs is on the discard pile and the two of clubs is in the middle. Imagine they belong to two players.</p>
+      <p><strong>Aces high?</strong> The ace wins. <strong>Aces low?</strong> The two wins. You just changed the outcome without changing either card.</p>
+      <p>This demo moves cards. You decide who wins. To make our own game of War we could reuse these cards, deal two piles and add rules for rank, ties, collecting cards and ending the game.</p>
+      <p>Reset deck restores all 52 cards to their starting order.</p>
+      <details id="shuffleLesson" hidden>
+        <summary>Try a shuffle</summary>
+        <p>Shuffle mixes only the cards left in the deck. Your drawn card and the discard stay put. Discard the middle card and draw again to see what comes next.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Where does DODGE come in?</h2>
+      <p>The <a href="https://github.com/jmbjr/DODGE/blob/94da6730fd99fe52662ea27170a3a273fbcec7c7/draft/v0.2.1/examples/standard-52-card-deck/data/standard-52-card-catalog.json">card list</a> identifies each card. The <a href="https://github.com/jmbjr/DODGE/blob/94da6730fd99fe52662ea27170a3a273fbcec7c7/draft/v0.2.1/examples/standard-52-card-deck/standard-52-card-deck.dodge.json">DODGE document</a> puts them in a deck. The browser and the <a href="../../downloads/standard-52-card-deck-pnp-94da6730fd99.pdf">printable PDF</a> both use the <a href="./resolved.json">same assembled deck</a>.</p>
+      <p>Find the ace of clubs below and on the first printed sheet. Its position tells you where it starts. Its strength depends on the game you design.</p>
+      <details>
+        <summary>Build details · DODGE 0.2.1 · 94da6730fd99</summary>
+        <div id="identity" class="facts"></div>
+        <p>See the operation summary above for this build's Web capabilities. The Tabletop Simulator download contains metadata only. No automatic deal, turns, scoring or win conditions are included.</p>
+      </details>
+    </section>
+    <section>
+      <h2>All 52 cards</h2>
+      <p>This reference stays in its original order. The deck count above tells you how many cards are left to draw.</p>
+      <div id="inventory" class="inventory"></div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,7 +1,13 @@
 {
   "format": "dodge-example-versions.v1",
-  "current": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
+  "current": "94da6730fd99fe52662ea27170a3a273fbcec7c7",
   "versions": [
+    {
+      "source_sha": "94da6730fd99fe52662ea27170a3a273fbcec7c7",
+      "short_sha": "94da6730fd99",
+      "label": "Build 94da6730fd99",
+      "path": "./builds/94da6730fd99/index.html"
+    },
     {
       "source_sha": "a5b7ff7782be63173e0dc3b28beed7577831c04b",
       "short_sha": "a5b7ff7782be",
