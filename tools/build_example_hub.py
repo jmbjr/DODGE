@@ -50,6 +50,41 @@ def build_pdf(path,resolved,source_sha):
         for slot in range(len(chunk)):draw_back(c,*positions[slot])
         c.setFillColor(HexColor("#596174"));c.setFont("Helvetica",5);c.drawString(.55*inch,.25*inch,f"DODGE source {source_sha} · back sheet {sheet}/9");c.showPage()
     c.save()
+def web_policy(behaviors):
+    """Classify the narrow Standard 52 Web example, not general DODGE validity."""
+    if not isinstance(behaviors, list):
+        raise ValueError("Expected a list of deck behaviors.")
+    by_type = {}
+    for behavior in behaviors:
+        if not isinstance(behavior, dict):
+            raise ValueError("Invalid deck behavior.")
+        kind = behavior.get("type")
+        if kind not in ("draw", "shuffle"):
+            raise ValueError(f"Unsupported deck behavior: {kind}")
+        if kind in by_type:
+            raise ValueError(f"Duplicate deck behavior: {kind}")
+        allowed = {"type", "replacement", "destination"} if kind == "draw" else {"type"}
+        if behavior.keys() - allowed:
+            raise ValueError(f"Unsupported options for {kind}.")
+        by_type[kind] = behavior
+    draw = by_type.get("draw")
+    if draw is None:
+        raise ValueError("The example requires a declared draw.")
+    if draw.get("replacement") is not False:
+        raise ValueError("Draw requires replacement: false; replacement is unsupported.")
+    if draw.get("destination") != "player-hand":
+        raise ValueError(f"Unsupported draw destination: {draw.get('destination')}")
+    declared = (["shuffle"] if "shuffle" in by_type else []) + ["draw-without-replacement"]
+    demo = ["discard", "reset-declared-order"]
+    return {
+        "declared_operations": declared,
+        "demo_controls": demo,
+        "executable_semantics": declared + demo,
+        "destination_binding": {"destination": draw["destination"], "owner": "demo-session", "slot": "drawn"},
+        "unsupported_semantics": ["draw with replacement", "other draw destinations", "player-owned hands",
+                                  "game setup", "turn structure", "scoring", "win conditions"],
+    }
+
 def app_html(source_sha):
     short = source_sha[:12]
     return f'''<!doctype html>
@@ -66,11 +101,11 @@ def app_html(source_sha):
     <header class="hero compact">
       <p class="eyebrow">DODGE · A one-minute experiment</p>
       <h1>Standard 52</h1>
-      <p>Which card wins? Start in the original order. Choose <strong>Draw</strong>, then <strong>Discard drawn</strong>, then <strong>Draw</strong> again. Leave both cards on the table.</p>
+      <p>When the deck is ready, start in the original order and follow the draw and discard instructions below.</p>
     </header>
     <section class="table" aria-label="Card table">
       <div><h2>Deck <span id="deckCount"></span></h2><div id="deck" class="deck-stack"></div></div>
-      <div><h2>Drawn card</h2><div id="drawn" class="card-slot"></div></div>
+      <div><h2>Drawn card (demo slot)</h2><div id="drawn" class="card-slot"></div></div>
       <div><h2>Discard <span id="discardCount"></span></h2><div id="discard" class="card-slot"></div></div>
     </section>
     <div class="controls">
@@ -80,13 +115,15 @@ def app_html(source_sha):
       <button id="reset" class="quiet-button" disabled>Reset deck</button>
     </div>
     <p id="hint" role="status">Loading the deck…</p>
-    <section>
+    <p id="support">Checking declared operations…</p>
+    <section id="lesson" hidden>
+      <p>Choose <strong>Draw</strong>, then <strong>Discard drawn</strong>, then <strong>Draw</strong> again. Leave both cards on the table.</p>
       <p class="eyebrow">Your design choice</p>
       <h2>Does the ace beat the two?</h2>
       <p>After those three clicks, the ace of clubs is on the discard pile and the two of clubs is in the middle. Imagine they belong to two players.</p>
       <p><strong>Aces high?</strong> The ace wins. <strong>Aces low?</strong> The two wins. You just changed the outcome without changing either card.</p>
       <p>This demo moves cards. You decide who wins. To make our own game of War we could reuse these cards, deal two piles and add rules for rank, ties, collecting cards and ending the game.</p>
-      <details>
+      <details id="shuffleLesson" hidden>
         <summary>Try a shuffle</summary>
         <p>Shuffle mixes only the cards left in the deck. Your drawn card and the discard stay put. Discard the middle card and draw again to see what comes next. Reset deck restores all 52 cards to their starting order.</p>
       </details>
@@ -98,7 +135,7 @@ def app_html(source_sha):
       <details>
         <summary>Build details · DODGE 0.2.1 · {short}</summary>
         <div id="identity" class="facts"></div>
-        <p>Web supports shuffle, draw without replacement, discard and reset. The Tabletop Simulator download contains metadata only. No automatic deal, turns, scoring or win conditions are included.</p>
+        <p>See the operation summary above for this build's Web capabilities. The Tabletop Simulator download contains metadata only. No automatic deal, turns, scoring or win conditions are included.</p>
       </details>
     </section>
     <section>
@@ -111,15 +148,18 @@ def app_html(source_sha):
 </body>
 </html>'''
 
-def app_js():
-    return '''const model=await fetch("./resolved.json").then(r=>{if(!r.ok)throw new Error(`resolved model: ${r.status}`);return r.json()});const declared=model.cards.map(c=>({...c}));let deck=declared.map(c=>({...c})),drawn=null,discard=[];const $=id=>document.getElementById(id);function cardElement(card,small=false){const el=document.createElement("article");el.className=`playing-card ${card.color} ${small?"small":""}`;el.innerHTML=`<span class="corner">${card.rank_label}<br>${card.suit_symbol}</span><strong>${card.suit_symbol}</strong><span class="corner bottom">${card.rank_label}<br>${card.suit_symbol}</span>`;el.title=card.name;return el}function render(){$("deckCount").textContent=`(${deck.length})`;$("discardCount").textContent=`(${discard.length})`;$('deck').innerHTML=deck.length?'<div class="card-back">DODGE</div>':'<p>Empty</p>';$('drawn').replaceChildren(...(drawn?[cardElement(drawn)]:[]));$('discard').replaceChildren(...(discard.length?[cardElement(discard.at(-1))]:[]));$('draw').disabled=!deck.length||!!drawn;$('discardButton').disabled=!drawn}function shuffle(){for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}render()}$('shuffle').onclick=shuffle;$('draw').onclick=()=>{drawn=deck.shift()||null;render()};$('discardButton').onclick=()=>{if(drawn)discard.push(drawn);drawn=null;render()};$('reset').onclick=()=>{deck=declared.map(c=>({...c}));drawn=null;discard=[];render()};$('identity').innerHTML=`<span>DODGE <code>${model.dodge_version}</code></span><span>Document <code>${model.document_id}</code></span><span>Source <code>${model.document_sha256.slice(0,12)}</code></span><span>Catalog <code>${model.catalog.sha256.slice(0,12)}</code></span>`;for(const card of declared)$('inventory').append(cardElement(card,true));render();'''
 def build(source_sha):
     if len(source_sha)<12:raise SystemExit("--source-sha must contain at least 12 hexadecimal characters")
-    short=source_sha[:12];resolved=load_resolver().resolve();resolved["dodge_source_sha"]=source_sha;build_dir=PUBLIC/GAME_ID/"builds"/short;build_dir.mkdir(parents=True,exist_ok=True)
+    short=source_sha[:12];resolved=load_resolver().resolve()
+    try:
+        web = web_policy(resolved.get("behaviors"))
+    except ValueError as error:
+        raise SystemExit(f"Cannot build Standard 52 Web example: {error}") from error
+    resolved["dodge_source_sha"]=source_sha;build_dir=PUBLIC/GAME_ID/"builds"/short;build_dir.mkdir(parents=True,exist_ok=True)
     write_json(build_dir/"resolved.json",resolved);(build_dir/"index.html").write_text(app_html(source_sha),encoding="utf-8");(build_dir/"app.js").write_text((ROOT/"hub-src"/"standard-52-app.js").read_text(encoding="utf-8"),encoding="utf-8")
     pdf_name=f"standard-52-card-deck-pnp-{short}.pdf";pdf_path=PUBLIC/GAME_ID/"downloads"/pdf_name;build_pdf(pdf_path,resolved,source_sha);pdf_sha=hashlib.sha256(pdf_path.read_bytes()).hexdigest()
     tts_name=f"standard-52-card-deck-tts-{short}.json";tts_path=PUBLIC/GAME_ID/"downloads"/tts_name;write_json(tts_path,{"status":"placeholder","message":"The shared TTS adapter is not yet converged. This file reserves the target without claiming a playable package.","source_sha":source_sha,"dodge_document_sha256":resolved["document_sha256"],"catalog_sha256":resolved["catalog"]["sha256"],"ordered_card_ids":[c["id"] for c in resolved["cards"]]});tts_sha=hashlib.sha256(tts_path.read_bytes()).hexdigest()
-    build_meta={"format":"dodge-example-build.v1","game_id":GAME_ID,"classification":"component-example","source_sha":source_sha,"short_sha":short,"dodge_version":resolved["dodge_version"],"dodge_source_sha":source_sha,"dodge_document_sha256":resolved["document_sha256"],"catalog_sha256":resolved["catalog"]["sha256"],"resolved_model_sha256":hashlib.sha256((build_dir/"resolved.json").read_bytes()).hexdigest(),"targets":{"web":{"status":"implemented","url":f"./builds/{short}/index.html"},"pnp":{"status":"implemented","url":f"./downloads/{pdf_name}","sha256":pdf_sha},"tts":{"status":"placeholder","url":f"./downloads/{tts_name}","sha256":tts_sha}},"executable_semantics":["shuffle","draw-without-replacement","discard","reset-declared-order"],"unsupported_semantics":["game setup","turn structure","scoring","win conditions"]}
+    build_meta={"format":"dodge-example-build.v1","game_id":GAME_ID,"classification":"component-example","source_sha":source_sha,"short_sha":short,"dodge_version":resolved["dodge_version"],"dodge_source_sha":source_sha,"dodge_document_sha256":resolved["document_sha256"],"catalog_sha256":resolved["catalog"]["sha256"],"resolved_model_sha256":hashlib.sha256((build_dir/"resolved.json").read_bytes()).hexdigest(),"targets":{"web":{"status":"implemented","url":f"./builds/{short}/index.html"},"pnp":{"status":"implemented","url":f"./downloads/{pdf_name}","sha256":pdf_sha},"tts":{"status":"placeholder","url":f"./downloads/{tts_name}","sha256":tts_sha}},**web}
     write_json(build_dir/"build.json",build_meta);versions_path=PUBLIC/GAME_ID/"versions.json"
     try:versions=json.loads(versions_path.read_text()).get("versions",[])
     except FileNotFoundError:versions=[]
