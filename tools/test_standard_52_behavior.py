@@ -26,6 +26,7 @@ MODES = {
     "unknown-operation": "Unsupported deck behavior",
     "draw-options": "Unsupported options",
     "missing-replacement": "replacement is unsupported",
+    "missing-behaviors": "No deck behaviors declared; the Web example requires a declared draw.",
 }
 
 
@@ -52,6 +53,8 @@ def change_document(path, mode):
         draw["parameters"] = {"example-unsupported": 1}
     elif mode == "missing-replacement":
         del draw["replacement"]
+    elif mode == "missing-behaviors":
+        del deck["behaviors"]
     else:
         raise AssertionError(mode)
     path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
@@ -65,6 +68,7 @@ def run(skip_schema=False, runtime_override=None):
         fixtures = Path(temporary)
         baseline_app = None
         baseline_cards = None
+        baseline_resolved = None
         for index, (mode, diagnostic) in enumerate(MODES.items()):
             workspace = fixtures / mode
             workspace.mkdir()
@@ -78,16 +82,43 @@ def run(skip_schema=False, runtime_override=None):
             document = workspace / EXAMPLE / DOCUMENT
             change_document(document, mode)
             if not skip_schema:
-                subprocess.run([sys.executable, str(workspace / EXAMPLE / "validate.py")],
-                               cwd=workspace, check=True)
-            # Resolve even rejected inputs; feed the same generated baseline JS to them.
+                if mode == "missing-behaviors":
+                    # Schema validity is not the same as resolver or Web support.
+                    # validate.py also calls resolve(), so check the exact core
+                    # schema separately for this fixture.
+                    subprocess.run([sys.executable, "-c",
+                                    "from validate import DEFAULT_DODGE, validate_file; "
+                                    "validate_file(DEFAULT_DODGE, 'dodge.schema.v0.2.1.json')"],
+                                   cwd=workspace / EXAMPLE, check=True)
+                    print("PASS core schema accepts absent behaviors", flush=True)
+                else:
+                    subprocess.run([sys.executable, str(workspace / EXAMPLE / "validate.py")],
+                                   cwd=workspace, check=True)
             resolved_path = workspace / "resolved.json"
-            subprocess.run([sys.executable, str(workspace / EXAMPLE / "resolve.py"),
-                            "--out", str(resolved_path)], cwd=workspace, check=True)
-            resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+            resolve_command = [sys.executable, str(workspace / EXAMPLE / "resolve.py"),
+                               "--out", str(resolved_path)]
+            if mode == "missing-behaviors":
+                # Reproduce the pinned resolver failure without modifying it.
+                failure = subprocess.run(resolve_command, cwd=workspace, text=True, capture_output=True)
+                assert failure.returncode != 0, "Pinned resolver unexpectedly accepted missing behaviors"
+                assert failure.stderr.rstrip().endswith("KeyError: 'behaviors'"), failure.stderr
+                assert not resolved_path.exists()
+                print("PASS reproduced pinned resolver KeyError: 'behaviors'", flush=True)
+                # Synthetic negative input for the browser defense, NOT output
+                # from this resolver (which cannot resolve the omitted property).
+                assert baseline_resolved is not None
+                resolved = dict(baseline_resolved)
+                del resolved["behaviors"]
+                resolved["document_sha256"] = hashlib.sha256(document.read_bytes()).hexdigest()
+                resolved_path.write_text(json.dumps(resolved, ensure_ascii=False) + "\n", encoding="utf-8")
+                print("Prepared synthetic missing-behaviors payload for Web rejection", flush=True)
+            else:
+                subprocess.run(resolve_command, cwd=workspace, check=True)
+                resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
             assert len(resolved["cards"]) == 52
             if baseline_cards is None:
                 baseline_cards = resolved["cards"]
+                baseline_resolved = resolved
             assert resolved["cards"] == baseline_cards
             # A disposable, distinct build identifier, never a production release SHA.
             source_id = f"{index + 1:012x}" + "a" * 28
@@ -97,6 +128,9 @@ def run(skip_schema=False, runtime_override=None):
             if diagnostic:
                 assert result.returncode != 0, mode + " unexpectedly built"
                 assert diagnostic in result.stderr, (mode, result.stderr)
+                if mode == "missing-behaviors":
+                    assert result.returncode == 1, result.returncode
+                    assert "Traceback" not in result.stderr and "KeyError" not in result.stderr, result.stderr
                 assert not public.exists(), mode + " wrote artifacts before rejection"
                 print("PASS builder rejected", mode, flush=True)
                 continue
