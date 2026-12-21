@@ -1,0 +1,16 @@
+{
+  "study_id": "eight-card-study",
+  "base_revision": "eb10c28d692ea90303be530e59ba63c959c6538a",
+  "base_document": "standard-52-card-deck.reference-example",
+  "base_collection": "standard-deck",
+  "base_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
+  "catalog": {
+    "id": "standard-52-card-deck",
+    "version": "1.0.0",
+    "sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b"
+  },
+  "selection": [
+    "cards:ace-of-clubs", "cards:2-of-clubs", "cards:queen-of-clubs", "cards:king-of-clubs",
+    "cards:ace-of-hearts", "cards:2-of-hearts", "cards:queen-of-hearts", "cards:king-of-hearts"
+  ]
+}
