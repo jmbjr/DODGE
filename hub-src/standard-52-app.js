@@ -8,6 +8,8 @@ const model = await fetch("./resolved.json").then(response => {
 });
 // Example-local capability boundary, not a DODGE specification or player-hand model.
 function webPolicy(behaviors) {
+  if (behaviors === undefined)
+    return {error: "No deck behaviors declared; the Web example requires a declared draw."};
   if (!Array.isArray(behaviors)) return {error: "Expected a list of deck behaviors."};
   const byType = new Map();
   for (const behavior of behaviors) {
