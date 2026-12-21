@@ -10,7 +10,7 @@ let session = 0;
 let failed = 0;
 
 async function open(mode) {
-  const model = read(mode, "resolved.json");
+  const model = read(mode, "web.json");
   const original = JSON.stringify(model);
   const nodes = new Map();
   function element() {
@@ -27,7 +27,7 @@ async function open(mode) {
   const activate = () => {
     globalThis.document = document;
     globalThis.window = window;
-    globalThis.fetch = async () => ({ok: true, json: async () => model});
+    globalThis.fetch = async url => { assert.equal(url, "./web.json"); return {ok: true, json: async () => model}; };
   };
   activate();
   await import("data:text/javascript;base64," + app.toString("base64") + "#" + session++);
@@ -126,6 +126,52 @@ try {
     assert.equal(title("drawn"), "3 of Clubs");
     invoke("reset");
     assert.equal($("shuffle").disabled, true);
+  });
+
+  await check("cross-deck state, destination, reset and exhaustion", async () => {
+    const a = await open("baseline"), b = await open("derived"), c = await open("derived");
+    a.invoke("draw"); b.invoke("draw");
+    assert.deepEqual(a.snapshot().slice(0,4), ["(51)", "(0)", "Ace of Clubs", null]);
+    assert.deepEqual(b.snapshot().slice(0,4), ["(7)", "(0)", "Ace of Clubs", null]);
+    assert.deepEqual(b.$("drawn").dataset, {owner:"demo-session", destination:"player-hand"});
+    assert.equal(c.$("deckCount").textContent, "(8)");
+    b.unchanged(() => b.invoke("draw"));
+    b.invoke("discardButton"); b.invoke("draw"); b.invoke("shuffle");
+    b.invoke("discardButton"); b.invoke("draw");
+    assert.equal(b.title("drawn"), "King of Clubs");
+    b.invoke("reset");
+    assert.equal(b.$("deckCount").textContent, "(8)");
+    assert.equal(a.$("deckCount").textContent, "(51)");
+    const seen = [];
+    for (let i = 0; i < 8; i++) {
+      b.invoke("draw"); seen.push(b.title("drawn")); b.invoke("discardButton");
+    }
+    assert.deepEqual(seen, b.model.cards.map(x => x.name));
+    assert.equal(b.$("deckCount").textContent, "(0)");
+    b.unchanged(() => b.invoke("draw"));
+    b.invoke("reset");
+    assert.equal(b.$("deckCount").textContent, "(8)");
+    assert.equal(b.$("discardCount").textContent, "(0)");
+    assert.equal(c.$("deckCount").textContent, "(8)");
+    assert.equal(JSON.stringify(b.model), b.original);
+  });
+  await check("derivative target perturbation and rejection", async () => {
+    const a = await open("derived-no-shuffle");
+    assert.equal(a.$("shuffle").disabled, true);
+    a.invoke("draw"); a.invoke("discardButton"); a.invoke("draw");
+    a.unchanged(() => a.invoke("shuffle"));
+    a.invoke("discardButton"); a.invoke("draw");
+    assert.equal(a.title("drawn"), "Queen of Clubs");
+    for (const [name, expected] of [["derived-replacement", /replacement is unsupported/],
+                                    ["derived-format", /Unsupported Web deck format/]]) {
+      const b = await open(name);
+      assert.match(b.$("hint").textContent, expected);
+      assert.equal(b.$("inventory").children.length, 0);
+      for (const control of controls) {
+        assert.equal(b.$(control).disabled, true);
+        assert.equal(b.$(control).onclick, undefined);
+      }
+    }
   });
 
   for (const [mode, diagnostic] of [
