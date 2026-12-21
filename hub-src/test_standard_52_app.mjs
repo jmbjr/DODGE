@@ -22,14 +22,19 @@ async function open(mode) {
     if (!nodes.has(id)) nodes.set(id, element());
     return nodes.get(id);
   };
-  globalThis.document = {getElementById: $, createElement: element, head: element()};
-  globalThis.window = {matchMedia: () => ({matches: false, addEventListener() {}})};
-  globalThis.fetch = async () => ({ok: true, json: async () => model});
+  const document = {getElementById: $, createElement: element, head: element()};
+  const window = {matchMedia: () => ({matches: false, addEventListener() {}})};
+  const activate = () => {
+    globalThis.document = document;
+    globalThis.window = window;
+    globalThis.fetch = async () => ({ok: true, json: async () => model});
+  };
+  activate();
   await import("data:text/javascript;base64," + app.toString("base64") + "#" + session++);
   const title = id => $(id).children[0]?.title ?? null;
-  const snapshot = () => [$( "deckCount").textContent, $("discardCount").textContent,
+  const snapshot = () => [$("deckCount").textContent, $("discardCount").textContent,
     title("drawn"), title("discard"), $("inventory").children.map(card => card.title)];
-  const invoke = id => $(id).onclick?.(); // deliberately bypass disabled UI to exercise handler guards
+  const invoke = id => { activate(); $(id).onclick?.(); }; // deliberately bypass disabled UI to exercise handler guards
   const unchanged = action => {
     const before = snapshot();
     action();
@@ -102,6 +107,9 @@ try {
     b.invoke("draw");
     b.invoke("discardButton");
     assert.deepEqual(a.snapshot().slice(0,4), ["(51)", "(0)", "Ace of Clubs", null]);
+    a.invoke("reset");
+    assert.deepEqual(a.snapshot().slice(0,4), ["(52)", "(0)", null, null]);
+    assert.deepEqual(b.snapshot().slice(0,4), ["(51)", "(1)", null, "Ace of Clubs"]);
   });
 
   await check("shuffle omission changes capability, controls and next card", async () => {
