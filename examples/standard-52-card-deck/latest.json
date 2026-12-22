@@ -2,27 +2,27 @@
   "format": "dodge-example-build.v1",
   "game_id": "standard-52-card-deck",
   "classification": "component-example",
-  "source_sha": "94da6730fd99fe52662ea27170a3a273fbcec7c7",
-  "short_sha": "94da6730fd99",
+  "source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "short_sha": "12467268fc5d",
   "dodge_version": "0.2.1",
-  "dodge_source_sha": "94da6730fd99fe52662ea27170a3a273fbcec7c7",
+  "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
   "dodge_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
   "catalog_sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b",
-  "resolved_model_sha256": "6496377ea7249ee606fd23a82bbf69686ce54fc495aba05bc8d5270f668981f2",
+  "resolved_model_sha256": "b20c4716e0c6b1dbc43d4212a95faa925ddd633374c9ccce5075056b92690b71",
   "targets": {
     "web": {
       "status": "implemented",
-      "url": "./builds/94da6730fd99/index.html"
+      "url": "./builds/12467268fc5d/index.html"
     },
     "pnp": {
       "status": "implemented",
-      "url": "./downloads/standard-52-card-deck-pnp-94da6730fd99.pdf",
-      "sha256": "f237800183a2c420464d09fa165b9a4c7b6cca66eb1d84891dd31624ca058a6a"
+      "url": "./downloads/standard-52-card-deck-pnp-12467268fc5d.pdf",
+      "sha256": "6a6b1e3a786c4fabcc60b1e79f062c6dbf2183e84df8fc578eee783e2633ccd9"
     },
     "tts": {
       "status": "placeholder",
-      "url": "./downloads/standard-52-card-deck-tts-94da6730fd99.json",
-      "sha256": "0359c277ccf52a848bb3660a09ea959243bcc56a6a001bea6bb5d3e99471c1de"
+      "url": "./downloads/standard-52-card-deck-tts-12467268fc5d.json",
+      "sha256": "35e4122ca2362cf6a3ad7fe3d4b106a4da6d232d71148687521c5b5c979bba39"
     }
   },
   "declared_operations": [
@@ -52,5 +52,7 @@
     "turn structure",
     "scoring",
     "win conditions"
-  ]
+  ],
+  "web_format": "dodge-example-web-deck.v1",
+  "web_payload_sha256": "5f7d52e0cc6a0a5fe3bce26d49c565657ff89b758c71bc27eef02c5367490359"
 }

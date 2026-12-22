@@ -1,0 +1,12 @@
+{
+  "format": "dodge-example-versions.v1",
+  "current": "12467268fc5df137ab0299947694835ca776d370",
+  "versions": [
+    {
+      "source_sha": "12467268fc5df137ab0299947694835ca776d370",
+      "short_sha": "12467268fc5d",
+      "label": "Build 12467268fc5d",
+      "path": "./builds/12467268fc5d/index.html"
+    }
+  ]
+}

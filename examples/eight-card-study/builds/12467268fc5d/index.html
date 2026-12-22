@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eight-card study · DODGE Example</title>
+  <link rel="stylesheet" href="../../../../hub.css">
+</head>
+<body>
+  <nav class="top"><a href="../../../../">← Example Hub</a><span>Component example</span></nav>
+  <main class="game-shell deck-lesson">
+    <header class="hero compact">
+      <p class="eyebrow">DODGE · A one-minute experiment</p>
+      <h1>Eight-card study</h1>
+      <p>Predict how many of the eight selected cards remain after a draw.</p>
+    </header>
+    <section class="table" aria-label="Card table">
+      <div><h2>Deck <span id="deckCount"></span></h2><div id="deck" class="deck-stack"></div></div>
+      <div><h2>Drawn card (demo slot)</h2><div id="drawn" class="card-slot"></div></div>
+      <div><h2>Discard <span id="discardCount"></span></h2><div id="discard" class="card-slot"></div></div>
+    </section>
+    <div class="controls">
+      <button id="draw" disabled>Draw</button>
+      <button id="discardButton" disabled>Discard drawn</button>
+      <button id="shuffle" disabled>Shuffle</button>
+      <button id="reset" class="quiet-button" disabled>Reset deck</button>
+    </div>
+    <p id="hint" role="status">Loading the deck…</p>
+    <p id="support">Checking declared operations…</p>
+    <section id="lesson" hidden>
+      <p>Choose <strong>Draw</strong>. Check seven remain and the ace of clubs is in the middle.</p>
+      <p>Choose <strong>Reset deck</strong>. Check that all eight are back.</p>
+      <p>The recipe is A♣, 2♣, Q♣, K♣, A♥, 2♥, Q♥, K♥. Try the full deck in another tab; each has its own pile.</p>
+      <p><strong>Paper exercise only:</strong> imagine the ace and king belong to two players. Would the winner change if aces were low? This demo does not decide a winner.</p>
+      <details id="shuffleLesson" hidden>
+        <summary>Try a shuffle</summary>
+        <p>Shuffle mixes only the cards left in the deck. Your drawn card and the discard stay put. Discard the middle card and draw again to see what comes next.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Where does DODGE come in?</h2>
+      <p>The <a href="https://github.com/jmbjr/DODGE/blob/12467268fc5df137ab0299947694835ca776d370/draft/v0.2.1/examples/eight-card-study/selection.json">selection recipe</a> references original cards without changing them. The <a href="./resolved.json">resolved study</a> preserves their source positions. No derivative print or TTS export is provided.</p>
+      <p><a href="./web.json">Web input and provenance</a> · <a href="../../../../start-with-a-deck.html">Start with a deck</a></p>
+      <details>
+        <summary>Build details · DODGE 0.2.1 · 12467268fc5d</summary>
+        <div id="identity" class="facts"></div>
+        <p>See the operation summary above for this build's Web capabilities. No automatic deal, turns, scoring or win conditions are included.</p>
+      </details>
+    </section>
+    <section>
+      <h2>All 8 cards</h2>
+      <p>This reference stays in its original order. The deck count above tells you how many cards are left to draw.</p>
+      <div id="inventory" class="inventory"></div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
