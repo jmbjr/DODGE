@@ -2,6 +2,7 @@
 """Build independent disposable fixtures and run the actual Standard 52 Web handlers."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -11,6 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = Path("draft/v0.2.1/examples/standard-52-card-deck")
+STUDY = EXAMPLE.parent / "eight-card-study"
 SCHEMAS = Path("draft/v0.2.1/schemas")
 BUILDER = Path("tools/build_example_hub.py")
 APP = Path("hub-src/standard-52-app.js")
@@ -61,6 +63,9 @@ def change_document(path, mode):
 
 
 def run(skip_schema=False, runtime_override=None):
+    spec = importlib.util.spec_from_file_location("hub_builder", ROOT / BUILDER)
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
     source_bytes = (ROOT / EXAMPLE / DOCUMENT).read_bytes()
     catalog_path = EXAMPLE / "data/standard-52-card-catalog.json"
     catalog_bytes = (ROOT / catalog_path).read_bytes()
@@ -73,6 +78,7 @@ def run(skip_schema=False, runtime_override=None):
             workspace = fixtures / mode
             workspace.mkdir()
             shutil.copytree(ROOT / EXAMPLE, workspace / EXAMPLE)
+            shutil.copytree(ROOT / STUDY, workspace / STUDY)
             if not skip_schema:
                 shutil.copytree(ROOT / SCHEMAS, workspace / SCHEMAS)
             for relative in (BUILDER, APP):
@@ -122,6 +128,8 @@ def run(skip_schema=False, runtime_override=None):
             assert resolved["cards"] == baseline_cards
             # A disposable, distinct build identifier, never a production release SHA.
             source_id = f"{index + 1:012x}" + "a" * 28
+            # Synthetic Web projection for independent negative runtime tests.
+            builder.write_json(workspace / "web.json", builder.web_export(resolved, source_id))
             command = [sys.executable, str(workspace / BUILDER), "--source-sha", source_id]
             result = subprocess.run(command, cwd=workspace, text=True, capture_output=True)
             public = workspace / "examples"
@@ -140,6 +148,7 @@ def run(skip_schema=False, runtime_override=None):
             assert built_model == {**resolved, "dodge_source_sha": source_id}
             shutil.copyfile(output / "resolved.json", resolved_path)
             shutil.copyfile(output / "build.json", workspace / "build.json")
+            shutil.copyfile(output / "web.json", workspace / "web.json")
             app = output / "app.js"
             assert app.read_bytes() == (ROOT / APP).read_bytes()
             if baseline_app is None:
@@ -149,6 +158,56 @@ def run(skip_schema=False, runtime_override=None):
             assert meta["source_sha"] == source_id
             assert meta["resolved_model_sha256"] == hashlib.sha256(resolved_path.read_bytes()).hexdigest()
             assert meta["targets"]["web"]["status"] == "implemented"
+            payload = json.loads((output / "web.json").read_text())
+            assert payload == builder.web_export(resolved, source_id)
+            assert meta["web_payload_sha256"] == hashlib.sha256((output / "web.json").read_bytes()).hexdigest()
+            entries = json.loads((public / "catalog.json").read_text())["entries"]
+            standard, study = entries[:2]
+            assert standard["id"] == "standard-52-card-deck" and study["id"] == "eight-card-study"
+            assert (workspace / standard["latest"]).is_file()
+            if mode == "baseline":
+                assert study["status"] == "available"
+                html = workspace / study["latest"]
+                assert html.is_file() and "All 8 cards" in html.read_text()
+                assert (html.parent / "app.js").read_bytes() == app.read_bytes()
+                d = fixtures / "derived"
+                d.mkdir()
+                for filename in ("web.json", "resolved.json", "build.json"):
+                    shutil.copyfile(html.parent / filename, d / filename)
+                derived = json.loads((d / "web.json").read_text())
+                lineage = json.loads((ROOT / STUDY / "selection.json").read_text())
+                assert derived["identity"] == {"kind": "study-selection", "id": lineage["study_id"],
+                    "sha256": hashlib.sha256((ROOT / STUDY / "selection.json").read_bytes()).hexdigest()}
+                assert derived["provenance"]["lineage"] == lineage
+                assert derived["provenance"]["catalog"] == payload["provenance"]["catalog"]
+                assert derived["provenance"]["document"]["sha256"] == resolved["document_sha256"]
+                assert derived["behaviors"] == payload["behaviors"]
+                assert derived["component"] == payload["component"] and derived["card_back"] == payload["card_back"]
+                assert [c["source_ref"] for c in derived["cards"]] == lineage["selection"]
+                assert [c["position"] for c in derived["cards"]] == list(range(8))
+                for card in derived["cards"]:
+                    source = payload["cards"][card["source_position"]]
+                    assert {k: v for k, v in card.items() if k != "position"} == {k: v for k, v in source.items() if k != "position"}
+                dm = json.loads((d / "build.json").read_text())
+                assert dm["web_payload_sha256"] == hashlib.sha256((d / "web.json").read_bytes()).hexdigest()
+                assert dm["destination_binding"] == meta["destination_binding"]
+                assert set(dm["targets"]) == {"web"}
+                for name in ("derived-no-shuffle", "derived-replacement", "derived-format"):
+                    target = fixtures / name
+                    target.mkdir()
+                    variant = json.loads((d / "web.json").read_text())
+                    if name == "derived-no-shuffle":
+                        variant["behaviors"] = [b for b in variant["behaviors"] if b["type"] != "shuffle"]
+                    elif name == "derived-replacement":
+                        next(b for b in variant["behaviors"] if b["type"] == "draw")["replacement"] = True
+                    else:
+                        variant["format"] = "unknown"
+                    builder.write_json(target / "web.json", variant)
+                print("PASS cross-deck provenance, both catalog links, identical app bytes", flush=True)
+            else:
+                assert study["status"] == "unavailable" and "parent document or catalog" in study["summary"]
+                assert "latest" not in study and not (public / "eight-card-study").exists()
+                print("PASS explicit derivative unavailability on parent drift", flush=True)
             print("PASS builder", mode, flush=True)
         assert (ROOT / EXAMPLE / DOCUMENT).read_bytes() == source_bytes
         assert (ROOT / catalog_path).read_bytes() == catalog_bytes
