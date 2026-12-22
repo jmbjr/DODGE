@@ -1,0 +1,62 @@
+name: Deck browser acceptance
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/deck-browser.yml'
+      - 'draft/v0.2.1/**'
+      - 'tools/build_example_hub.py'
+      - 'tools/test_shared_web_browser.py'
+      - 'hub-src/**'
+      - 'hub*.css'
+      - 'hub.js'
+      - 'index.html'
+      - 'start-with-a-deck.html'
+      - 'deck-facilitator.html'
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    name: Chromium / desktop and phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          python -m pip install reportlab playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Exercise both decks from the Hub
+        run: |
+          python tools/test_shared_web_browser.py --source-sha "$(git rev-parse HEAD)" \
+            --report "$RUNNER_TEMP/deck-review.pdf" | tee "$RUNNER_TEMP/browser.log"
+        shell: bash
+      - name: Upload phone-readable screenshots
+        id: report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/deck-review.pdf
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - name: Summarize acceptance
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          {
+            echo '### Deck browser acceptance'
+            echo
+            echo "[Open screenshot PDF]($REPORT_URL) · GitHub sign-in required · retained for 14 days"
+            echo
+            printf 'Tested commit `%s`\n' "$(git rev-parse HEAD)"
+            echo
+            grep -E '^(Chromium |PASS Chromium )' "$RUNNER_TEMP/browser.log" | sed 's/^/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
