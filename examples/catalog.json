@@ -1,6 +1,6 @@
 {
   "format": "dodge-example-hub.v1",
-  "current_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "current_source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
   "entries": [
     {
       "id": "standard-52-card-deck",
@@ -8,22 +8,22 @@
       "classification": "component-example",
       "summary": "Draw an ace and a two. Decide which wins, then find the same cards on the printable sheet.",
       "dodge_version": "0.2.1",
-      "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+      "dodge_source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
       "status": "available",
-      "latest": "./examples/standard-52-card-deck/builds/12467268fc5d/index.html",
+      "latest": "./examples/standard-52-card-deck/builds/e3b20007f2d0/index.html",
       "versions": "./examples/standard-52-card-deck/versions.json",
       "targets": {
         "web": {
           "status": "implemented",
-          "url": "./examples/standard-52-card-deck/builds/12467268fc5d/index.html"
+          "url": "./examples/standard-52-card-deck/builds/e3b20007f2d0/index.html"
         },
         "pnp": {
           "status": "implemented",
-          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-pnp-12467268fc5d.pdf"
+          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-pnp-e3b20007f2d0.pdf"
         },
         "tts": {
           "status": "placeholder",
-          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-tts-12467268fc5d.json"
+          "url": "./examples/standard-52-card-deck/downloads/standard-52-card-deck-tts-e3b20007f2d0.json"
         }
       }
     },
@@ -34,13 +34,13 @@
       "summary": "Try eight selected cards from Standard 52. Draw, check the count, and reset.",
       "status": "available",
       "dodge_version": "0.2.1",
-      "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
-      "latest": "./examples/eight-card-study/builds/12467268fc5d/index.html",
+      "dodge_source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
+      "latest": "./examples/eight-card-study/builds/e3b20007f2d0/index.html",
       "versions": "./examples/eight-card-study/versions.json",
       "targets": {
         "web": {
           "status": "implemented",
-          "url": "./examples/eight-card-study/builds/12467268fc5d/index.html"
+          "url": "./examples/eight-card-study/builds/e3b20007f2d0/index.html"
         }
       }
     },

@@ -2,27 +2,27 @@
   "format": "dodge-example-build.v1",
   "game_id": "standard-52-card-deck",
   "classification": "component-example",
-  "source_sha": "12467268fc5df137ab0299947694835ca776d370",
-  "short_sha": "12467268fc5d",
+  "source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
+  "short_sha": "e3b20007f2d0",
   "dodge_version": "0.2.1",
-  "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "dodge_source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
   "dodge_document_sha256": "443c97d241ed23c8fbbaf7c9270ac724629b3cfa16d74d2e9d3539fc944ef226",
   "catalog_sha256": "eca0b58f3346627b5bab268841316162c053c3c44d71d33cbcf12537cfc1ee6b",
-  "resolved_model_sha256": "b20c4716e0c6b1dbc43d4212a95faa925ddd633374c9ccce5075056b92690b71",
+  "resolved_model_sha256": "4634cf2161a7c5e9ce069224923df76b70bae4d3d9818580e9aef764fc7df8b6",
   "targets": {
     "web": {
       "status": "implemented",
-      "url": "./builds/12467268fc5d/index.html"
+      "url": "./builds/e3b20007f2d0/index.html"
     },
     "pnp": {
       "status": "implemented",
-      "url": "./downloads/standard-52-card-deck-pnp-12467268fc5d.pdf",
-      "sha256": "6a6b1e3a786c4fabcc60b1e79f062c6dbf2183e84df8fc578eee783e2633ccd9"
+      "url": "./downloads/standard-52-card-deck-pnp-e3b20007f2d0.pdf",
+      "sha256": "131281ff629695fa4a02e08b8ad736b429cd51a10638afd47832cba41dae68f4"
     },
     "tts": {
       "status": "placeholder",
-      "url": "./downloads/standard-52-card-deck-tts-12467268fc5d.json",
-      "sha256": "35e4122ca2362cf6a3ad7fe3d4b106a4da6d232d71148687521c5b5c979bba39"
+      "url": "./downloads/standard-52-card-deck-tts-e3b20007f2d0.json",
+      "sha256": "ac8cfef8a93787c6ec2443dd2a223bfc4ce3e96418a118bde8d1e0f8e7f8fcec"
     }
   },
   "declared_operations": [
@@ -54,5 +54,5 @@
     "win conditions"
   ],
   "web_format": "dodge-example-web-deck.v1",
-  "web_payload_sha256": "5f7d52e0cc6a0a5fe3bce26d49c565657ff89b758c71bc27eef02c5367490359"
+  "web_payload_sha256": "722d632de520023119a2043eb21d1506ce557d81c009e22c2e01acd27a04e42b"
 }

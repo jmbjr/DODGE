@@ -2,10 +2,10 @@
   "format": "dodge-example-build.v1",
   "game_id": "eight-card-study",
   "classification": "component-example",
-  "source_sha": "12467268fc5df137ab0299947694835ca776d370",
-  "short_sha": "12467268fc5d",
+  "source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
+  "short_sha": "e3b20007f2d0",
   "dodge_version": "0.2.1",
-  "dodge_source_sha": "12467268fc5df137ab0299947694835ca776d370",
+  "dodge_source_sha": "e3b20007f2d0d5a543e5842cdcdbceb4be32b3c3",
   "identity": {
     "kind": "study-selection",
     "id": "eight-card-study",
@@ -47,12 +47,12 @@
     }
   },
   "resolved_model_sha256": "446bcbc5c0b52f5cf8f6b0dd4996e4e09c76e299bcbc958aaa34d8b76a4880a4",
-  "web_payload_sha256": "8c0a97fb947520b586a030a5b5bc9a4602b38125baea9768425734964c441231",
+  "web_payload_sha256": "fb624deca316feaa06a546741a150d9514c9e8ada2f1283fd23a90efcf8ad748",
   "web_format": "dodge-example-web-deck.v1",
   "targets": {
     "web": {
       "status": "implemented",
-      "url": "./builds/12467268fc5d/index.html"
+      "url": "./builds/e3b20007f2d0/index.html"
     }
   },
   "declared_operations": [
